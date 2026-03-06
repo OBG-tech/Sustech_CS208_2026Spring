@@ -1,7 +1,5 @@
 import java.io.*;
-import java.util.HashMap;
-import java.util.Queue;
-import java.util.LinkedList;
+import java.util.*;
 import java.util.StringTokenizer;
 
 public class Gale_Shapley {
@@ -26,24 +24,24 @@ public class Gale_Shapley {
 
         int[] SuccessPair = new int[num];//index: girls, value: boys
 
-    //input part
+        //input part
         //boys
-        for(int i = 0; i < num; i++) {
+        for (int i = 0; i < num; i++) {
             String boy = in.next();
             boys2index.put(boy, i);
             index2boys.put(i, boy);
         }
 
         //girls
-        for(int i = 0; i < num; i++) {
+        for (int i = 0; i < num; i++) {
             String girl = in.next();
             girls2index.put(girl, i);
             index2girls.put(i, girl);
         }
 
         //boys' preferences
-        for(int i = 0; i < num; i++) {
-            for(int j = 0; j < num; j++) {
+        for (int i = 0; i < num; i++) {
+            for (int j = 0; j < num; j++) {
                 //i: which boy, j: preference order
                 String girl = in.next();
                 int girlIndex = girls2index.get(girl);
@@ -53,55 +51,56 @@ public class Gale_Shapley {
         }
 
         //girls' preferences
-        for(int i = 0; i < num; i++) {
-            for(int j = 0; j < num; j++) {
+        for (int i = 0; i < num; i++) {
+            for (int j = 0; j < num; j++) {
                 //i: which girl, j: preference order
                 String boy = in.next();
                 int boyIndex = boys2index.get(boy);
                 girlPref[i][j] = boyIndex;
-                girlsPrefOrder[i][j] = boyIndex;
+                girlsPrefOrder[i][boyIndex] = j;
             }
         }
 
-//        for(int i = 0; i < num; i++) {
-//            for(int j = 0; j < num; j++) {
-//                out.print(boyPref[i][j] + " ");
+//        for (int i = 0; i < num; i++) {
+//            for (int j = 0; j < num; j++) {
+//                out.print(boysPrefOrder[i][j] + " ");
 //            }
 //            out.println("");
 //        }
 //        out.println("");
 //
-//        for(int i = 0; i < num; i++) {
-//            for(int j = 0; j < num; j++) {
-//                out.print(girlPref[i][j] + " ");
+//        for (int i = 0; i < num; i++) {
+//            for (int j = 0; j < num; j++) {
+//                out.print(girlsPrefOrder[i][j] + " ");
 //            }
 //            out.println("");
 //        }
 
-    //while part
+        //while part
         Queue<Integer> freeBoys = new LinkedList<>();
         //Initialization
-        for(int j = 0; j < num; j++) {
+        for (int j = 0; j < num; j++) {
             //add to queue
             freeBoys.offer(j);
             //initialize SuccessPair
             SuccessPair[j] = -1;
         }
 
-        while(!freeBoys.isEmpty()) {
+        while (!freeBoys.isEmpty()) {
             int boy = freeBoys.poll();
             int[] pref = boyPref[boy];
             outerLoop:
-            for (int girl : pref) {
-                if(!isGirlsChosen[girl]) {
+            for (int i = 0; i < num; i++) {
+                int girl = pref[i];
+                if (!isGirlsChosen[girl]) {
                     //accept
                     SuccessPair[girl] = boy;
                     isBoysChosen[boy] = true;
                     isGirlsChosen[girl] = true;
                     break outerLoop;
-                }else{
+                } else {
                     int preBoyFriend = SuccessPair[girl];
-                    if(girlsPrefOrder[girl][boy] > girlsPrefOrder[girl][preBoyFriend]){
+                    if (girlsPrefOrder[girl][boy] < girlsPrefOrder[girl][preBoyFriend]) {
                         //accept
                         SuccessPair[girl] = boy;
                         isBoysChosen[boy] = true;
@@ -114,9 +113,30 @@ public class Gale_Shapley {
             }
         }
 
-        for(int i = 0; i < num; i++) {
-            out.println(index2girls.get(i) + " " + index2boys.get(SuccessPair[i]));
+//        int[] ProcessedPair = new int[num];
+//
+//        for (int i = 0; i < num; i++) {
+//            ProcessedPair[SuccessPair[i]] = i;
+//        }
+//
+//        for (int i = 0; i < num; i++) {
+//            out.println(index2boys.get(i) + " " + index2girls.get(ProcessedPair[i]));
+//        }
+
+        HashMap<String, String> ProcessedPair = new HashMap<>();//key: boys, value: girls
+
+        String[] SortedBoys = new String[num];
+        for (int i = 0; i < num; i++) {
+            SortedBoys[i] = index2boys.get(i);
+            ProcessedPair.put(index2boys.get(SuccessPair[i]), index2girls.get(i));
         }
+
+        Arrays.sort(SortedBoys);
+
+        for (int i = 0; i < num; i++) {
+            out.println(SortedBoys[i] + " " + ProcessedPair.get(SortedBoys[i]));
+        }
+
         out.close();
     }
 }
