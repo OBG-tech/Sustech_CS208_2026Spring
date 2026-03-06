@@ -15,11 +15,8 @@ public class Gale_Shapley {
 
         int num = in.nextInt();
         int[][] boyPref = new int[num][num];
-        int[][] boysPrefOrder = new int[num][num];//0: boy index, 1:girl , value:prefer order
-        int[][] girlPref = new int[num][num];
-        int[][] girlsPrefOrder = new int[num][num];
+        int[][] girlsPrefOrder = new int[num][num];//0: girl index, 1:boy , value:prefer order
 
-        boolean[] isBoysChosen = new boolean[num];
         boolean[] isGirlsChosen = new boolean[num];
 
         int[] SuccessPair = new int[num];//index: girls, value: boys
@@ -46,7 +43,6 @@ public class Gale_Shapley {
                 String girl = in.next();
                 int girlIndex = girls2index.get(girl);
                 boyPref[i][j] = girlIndex;
-                boysPrefOrder[i][girlIndex] = j;
             }
         }
 
@@ -56,25 +52,9 @@ public class Gale_Shapley {
                 //i: which girl, j: preference order
                 String boy = in.next();
                 int boyIndex = boys2index.get(boy);
-                girlPref[i][j] = boyIndex;
                 girlsPrefOrder[i][boyIndex] = j;
             }
         }
-
-//        for (int i = 0; i < num; i++) {
-//            for (int j = 0; j < num; j++) {
-//                out.print(boysPrefOrder[i][j] + " ");
-//            }
-//            out.println("");
-//        }
-//        out.println("");
-//
-//        for (int i = 0; i < num; i++) {
-//            for (int j = 0; j < num; j++) {
-//                out.print(girlsPrefOrder[i][j] + " ");
-//            }
-//            out.println("");
-//        }
 
         //while part
         Queue<Integer> freeBoys = new LinkedList<>();
@@ -95,7 +75,6 @@ public class Gale_Shapley {
                 if (!isGirlsChosen[girl]) {
                     //accept
                     SuccessPair[girl] = boy;
-                    isBoysChosen[boy] = true;
                     isGirlsChosen[girl] = true;
                     break outerLoop;
                 } else {
@@ -103,8 +82,6 @@ public class Gale_Shapley {
                     if (girlsPrefOrder[girl][boy] < girlsPrefOrder[girl][preBoyFriend]) {
                         //accept
                         SuccessPair[girl] = boy;
-                        isBoysChosen[boy] = true;
-                        isBoysChosen[preBoyFriend] = false;
                         freeBoys.offer(preBoyFriend);
                         break outerLoop;
                     }
@@ -112,16 +89,6 @@ public class Gale_Shapley {
                 }
             }
         }
-
-//        int[] ProcessedPair = new int[num];
-//
-//        for (int i = 0; i < num; i++) {
-//            ProcessedPair[SuccessPair[i]] = i;
-//        }
-//
-//        for (int i = 0; i < num; i++) {
-//            out.println(index2boys.get(i) + " " + index2girls.get(ProcessedPair[i]));
-//        }
 
         HashMap<String, String> ProcessedPair = new HashMap<>();//key: boys, value: girls
 
