@@ -4,8 +4,9 @@ import java.util.StringTokenizer;
 
 public class Gale_Shapley {
     public static void main(String[] args) {
-        QReader in = new QReader();
+        QReader in = new QReader("output.txt");
         QWriter out = new QWriter();
+        long start = System.nanoTime();
 
         HashMap<String, Integer> boys2index = new HashMap<>();
         HashMap<String, Integer> girls2index = new HashMap<>();
@@ -56,6 +57,7 @@ public class Gale_Shapley {
             }
         }
 
+
         //while part
         Queue<Integer> freeBoys = new LinkedList<>();
         //Initialization
@@ -104,13 +106,30 @@ public class Gale_Shapley {
             out.println(SortedBoys[i] + " " + ProcessedPair.get(SortedBoys[i]));
         }
 
+        long end = System.nanoTime();
+        long duration = end - start;
+        out.println("运行时间: " + duration + " ns");
+        out.println("运行时间: " + duration / 1_000_000.0 + " ms");
+
         out.close();
     }
 }
 
 class QReader {
-    private BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+    private BufferedReader reader;
     private StringTokenizer tokenizer = new StringTokenizer("");
+
+    public QReader() {
+        reader = new BufferedReader(new InputStreamReader(System.in));
+    }
+
+    public QReader(String filePath) {
+        try {
+            reader = new BufferedReader(new InputStreamReader(new FileInputStream(filePath)));
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     private String innerNextLine() {
         try {
