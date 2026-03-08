@@ -29,7 +29,7 @@ public class GenerateScript {
     }
 
     public static void main(String[] args) {
-        int nums = 2000;
+        int nums = 10;
         List<String> list = generateUniqueStringList(2*nums, 4);
         List<String> list1 = new ArrayList<>(list.subList(0, nums));
         List<String> list2 = new ArrayList<>(list.subList(nums, 2*nums));
@@ -46,7 +46,7 @@ public class GenerateScript {
             numbers.add(i);
         }
 
-        String filePath = "output.txt";
+        String filePath = "project1/input.txt";
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
             writer.write(String.valueOf(nums));
             writer.newLine(); // 换行
@@ -75,6 +75,7 @@ public class GenerateScript {
                 }
                 writer.newLine(); // 换行
             }
+            System.out.println(filePath);
             System.out.println("写入成功");
         } catch (IOException e) {
             e.printStackTrace();

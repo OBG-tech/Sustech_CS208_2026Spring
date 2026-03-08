@@ -4,7 +4,7 @@ import java.util.StringTokenizer;
 
 public class Gale_Shapley {
     public static void main(String[] args) {
-        QReader in = new QReader("output.txt");
+        QReader in = new QReader("project1/input.txt");
         QWriter out = new QWriter();
         long start = System.nanoTime();
 
@@ -110,6 +110,17 @@ public class Gale_Shapley {
         long duration = end - start;
         out.println("运行时间: " + duration + " ns");
         out.println("运行时间: " + duration / 1_000_000.0 + " ms");
+
+        String filePath = "project1/output.txt";
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+            for (int i = 0; i < num; i++) {
+                writer.write(SortedBoys[i] + " " + ProcessedPair.get(SortedBoys[i]));
+                if(i != num - 1) writer.newLine(); // 换行
+            }
+            out.println("写入成功");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
 
         out.close();
     }

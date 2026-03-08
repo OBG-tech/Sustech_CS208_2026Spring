@@ -4,7 +4,7 @@ import java.util.StringTokenizer;
 
 public class Brute_Force {
     public static void main(String[] args) {
-        QReader in = new QReader();
+        QReader in = new QReader("project1/input.txt");
         QWriter out = new QWriter();
 
         HashMap<String, Integer> boys2index = new HashMap<>();
