@@ -4,7 +4,7 @@ import java.util.StringTokenizer;
 
 public class Gale_Shapley {
     public static void main(String[] args) {
-        QReader in = new QReader("project1/input_multiple_pair.txt");
+        QReader in = new QReader("project1/input_n=1.txt");
         QWriter out = new QWriter();
 
         HashMap<String, Integer> boys2index = new HashMap<>();

@@ -2,10 +2,10 @@ import java.io.*;
 import java.util.*;
 
 public class Brute_Force {
-    private static final boolean PRINT_ALL_STABLE_MATCHINGS = true;
+    private static final boolean PRINT_ALL_STABLE_MATCHINGS = false;
 
     public static void main(String[] args) {
-        QReader in = new QReader("project1/input_multiple_pair.txt");
+        QReader in = new QReader("project1/input_n=1.txt");
         QWriter out = new QWriter();
 
         HashMap<String, Integer> boys2index = new HashMap<>();

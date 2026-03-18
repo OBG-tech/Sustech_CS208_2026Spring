@@ -100,7 +100,7 @@
 
 ## 3. 正确性测试与对拍（Task 3）
 
-### 3.1 Diff-Based Testing（Brute Frce）
+### 3.1 Diff-Based Testing（Brute Force）
 
 代码文件：`src\Brute_Force.java`
 
@@ -272,6 +272,25 @@ B Y
 Comparison result: 一致
 ```
 
+5. 单一元素样例测试
+- 输入
+```
+1
+a
+b
+b
+a
+```
+- Gale_Shapley输出:
+```
+a b
+```
+- Brute_Force输出：
+```
+a b
+Comparison result: 一致
+```
+
 其中当`PRINT_ALL_STABLE_MATCHINGS`为`True`时，暴力算法可以输出所有稳定对，例如：
 - 输入
 ```
@@ -295,6 +314,7 @@ B X
 Boy-optimal stable matching is #1
 Comparison result: 一致
 ```
+
 
 ### 3.2 Manual Verification（大规模自动验证）
 
@@ -339,7 +359,7 @@ Comparison result: 一致
 
 ### 4.2 结果记录表
 
-|    N | Runing Time(ms) |      N² |    Time(ms)/N² |
+|    N | Running Time(ms) |      N² |    Time(ms)/N² |
 | ---: | --------------: | ------: | -------------: |
 |  200 |        `1.7789` |   40000 | `0.0000444725` |
 |  400 |        `2.9464` |  160000 | `0.0000184150` |
