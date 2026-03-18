@@ -1,10 +1,11 @@
 import java.io.*;
 import java.util.*;
-import java.util.StringTokenizer;
 
 public class Brute_Force {
+    private static final boolean PRINT_ALL_STABLE_MATCHINGS = true;
+
     public static void main(String[] args) {
-        QReader in = new QReader("project1/input.txt");
+        QReader in = new QReader("project1/input_multiple_pair.txt");
         QWriter out = new QWriter();
 
         HashMap<String, Integer> boys2index = new HashMap<>();
@@ -52,17 +53,14 @@ public class Brute_Force {
             }
         }
 
-        // brute-force part
-        // generate all permutations of girls indices [0, 1, ..., num-1]
-        // each permutation represents: boy i is matched with girl perm[i]
         int[] perm = new int[num];
         for (int i = 0; i < num; i++) {
             perm[i] = i;
         }
 
         int[] stableMatching = null; // index: boy, value: girl
+        int stableMatchingIndex = -1;
 
-        // collect all stable matchings, then pick boy-optimal one
         List<int[]> stableMatchings = new ArrayList<>();
         do {
             if (isStable(perm, num, boyPrefOrder, girlsPrefOrder)) {
@@ -70,9 +68,10 @@ public class Brute_Force {
             }
         } while (nextPermutation(perm));
 
-        // boy-optimal stable matching: the unique stable matching where
-        // every boy gets his best possible partner across all stable matchings.
-        // For each boy, compute the best (minimum rank) girl he gets in any stable matching.
+        if (PRINT_ALL_STABLE_MATCHINGS) {
+            printAllStableMatchings(stableMatchings, num, index2boys, index2girls, out);
+        }
+
         int[] boyBestRank = new int[num];
         Arrays.fill(boyBestRank, Integer.MAX_VALUE);
         for (int[] m : stableMatchings) {
@@ -84,7 +83,8 @@ public class Brute_Force {
             }
         }
         // boy-optimal matching is the one where every boy achieves his best rank simultaneously
-        for (int[] m : stableMatchings) {
+        for (int idx = 0; idx < stableMatchings.size(); idx++) {
+            int[] m = stableMatchings.get(idx);
             boolean isBoyOptimal = true;
             for (int boy = 0; boy < num; boy++) {
                 if (boyPrefOrder[boy][m[boy]] != boyBestRank[boy]) {
@@ -94,36 +94,33 @@ public class Brute_Force {
             }
             if (isBoyOptimal) {
                 stableMatching = m;
+                stableMatchingIndex = idx + 1;
                 break;
             }
         }
 
-        // output part
-        HashMap<String, String> ProcessedPair = new HashMap<>(); // key: boys, value: girls
-        String[] SortedBoys = new String[num];
-        for (int i = 0; i < num; i++) {
-            SortedBoys[i] = index2boys.get(i);
-            ProcessedPair.put(index2boys.get(i), index2girls.get(stableMatching[i]));
+        // output boy-optimal matching
+        List<String> bruteForceOutputLines = buildSortedOutputLines(stableMatching, num, index2boys, index2girls);
+        if (!PRINT_ALL_STABLE_MATCHINGS) {
+            for (String line : bruteForceOutputLines) {
+                out.println(line);
+            }
+        } else {
+            out.println("Boy-optimal stable matching is #" + stableMatchingIndex);
         }
 
-        Arrays.sort(SortedBoys);
-
-        for (int i = 0; i < num; i++) {
-            out.println(SortedBoys[i] + " " + ProcessedPair.get(SortedBoys[i]));
-        }
-
+        compareWithReferenceOutput(bruteForceOutputLines, "project1/output.txt", out);
         out.close();
     }
 
     // check if the given matching (index: boy, value: girl) is stable
     private static boolean isStable(int[] matching, int num, int[][] boyPrefOrder, int[][] girlsPrefOrder) {
-        // matchingGirl2Boy[girl] = boy, reverse lookup
+        // matchingGirl2Boy[girl] = boy
         int[] matchingGirl2Boy = new int[num];
         for (int boy = 0; boy < num; boy++) {
             matchingGirl2Boy[matching[boy]] = boy;
         }
 
-        // for each pair (boy, girl) not in the matching, check if they form a blocking pair
         for (int boy = 0; boy < num; boy++) {
             int currentGirl = matching[boy];
             for (int girl = 0; girl < num; girl++) {
@@ -131,7 +128,7 @@ public class Brute_Force {
                     continue;
                 }
                 int currentBoy = matchingGirl2Boy[girl];
-                // blocking pair: boy prefers girl over currentGirl, AND girl prefers boy over currentBoy
+
                 if (boyPrefOrder[boy][girl] < boyPrefOrder[boy][currentGirl]
                         && girlsPrefOrder[girl][boy] < girlsPrefOrder[girl][currentBoy]) {
                     return false;
@@ -141,7 +138,6 @@ public class Brute_Force {
         return true;
     }
 
-    // generate next permutation in-place, returns false if already at last permutation
     private static boolean nextPermutation(int[] arr) {
         int n = arr.length;
         int i = n - 2;
@@ -169,5 +165,70 @@ public class Brute_Force {
             right--;
         }
         return true;
+    }
+
+    private static List<String> buildSortedOutputLines(int[] matching, int num,
+                                                       HashMap<Integer, String> index2boys,
+                                                       HashMap<Integer, String> index2girls) {
+        HashMap<String, String> processedPair = new HashMap<>(); // key: boys, value: girls
+        String[] sortedBoys = new String[num];
+        for (int i = 0; i < num; i++) {
+            sortedBoys[i] = index2boys.get(i);
+            processedPair.put(index2boys.get(i), index2girls.get(matching[i]));
+        }
+        Arrays.sort(sortedBoys);
+
+        List<String> lines = new ArrayList<>();
+        for (int i = 0; i < num; i++) {
+            lines.add(sortedBoys[i] + " " + processedPair.get(sortedBoys[i]));
+        }
+        return lines;
+    }
+
+    private static void printAllStableMatchings(List<int[]> stableMatchings, int num,
+                                                HashMap<Integer, String> index2boys,
+                                                HashMap<Integer, String> index2girls, QWriter out) {
+        out.println("All stable matchings count: " + stableMatchings.size());
+        for (int i = 0; i < stableMatchings.size(); i++) {
+            out.println("Stable matching #" + (i + 1) + ":");
+            List<String> lines = buildSortedOutputLines(stableMatchings.get(i), num, index2boys, index2girls);
+            for (String line : lines) {
+                out.println(line);
+            }
+        }
+    }
+
+    private static void compareWithReferenceOutput(List<String> actualLines, String referencePath, QWriter out) {
+        List<String> expectedLines = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(referencePath))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (!line.trim().isEmpty()) {
+                    expectedLines.add(line.trim());
+                }
+            }
+        } catch (IOException e) {
+            out.println("Comparison failed: cannot read reference file -> " + referencePath);
+            return;
+        }
+
+        if (actualLines.size() != expectedLines.size()) {
+            out.println("Comparison result: NOT一致");
+            out.println("Reason: line count differs, brute force = " + actualLines.size()
+                    + ", reference = " + expectedLines.size());
+            return;
+        }
+
+        for (int i = 0; i < actualLines.size(); i++) {
+            if (!actualLines.get(i).trim().equals(expectedLines.get(i).trim())) {
+                out.println("Comparison result: NOT一致");
+                out.println("First difference at line " + (i + 1));
+                out.println("Brute force: " + actualLines.get(i));
+                out.println("Reference : " + expectedLines.get(i));
+                return;
+            }
+        }
+
+        out.println("Comparison result: 一致");
     }
 }

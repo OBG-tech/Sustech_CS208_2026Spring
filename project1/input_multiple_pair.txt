@@ -1,0 +1,7 @@
+2
+A B
+X Y
+X Y
+Y X
+B A
+A B

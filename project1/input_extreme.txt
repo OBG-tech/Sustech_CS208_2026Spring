@@ -1,0 +1,11 @@
+4
+Henry Ivan Jack Kevin
+Anna Betty Cathy Diana
+Anna Betty Cathy Diana
+Anna Betty Diana Cathy
+Anna Cathy Betty Diana
+Anna Diana Betty Cathy
+Kevin Jack Ivan Henry
+Henry Ivan Jack Kevin
+Ivan Kevin Henry Jack
+Jack Henry Kevin Ivan

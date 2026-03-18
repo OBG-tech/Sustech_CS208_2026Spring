@@ -4,9 +4,8 @@ import java.util.StringTokenizer;
 
 public class Gale_Shapley {
     public static void main(String[] args) {
-        QReader in = new QReader("project1/input.txt");
+        QReader in = new QReader("project1/input_multiple_pair.txt");
         QWriter out = new QWriter();
-        long start = System.nanoTime();
 
         HashMap<String, Integer> boys2index = new HashMap<>();
         HashMap<String, Integer> girls2index = new HashMap<>();
@@ -57,7 +56,7 @@ public class Gale_Shapley {
             }
         }
 
-
+        long start = System.nanoTime();
         //while part
         Queue<Integer> freeBoys = new LinkedList<>();
         //Initialization
@@ -102,13 +101,13 @@ public class Gale_Shapley {
 
         Arrays.sort(SortedBoys);
 
+        long end = System.nanoTime();
         for (int i = 0; i < num; i++) {
             out.println(SortedBoys[i] + " " + ProcessedPair.get(SortedBoys[i]));
         }
 
-        long end = System.nanoTime();
         long duration = end - start;
-        out.println("运行时间: " + duration + " ns");
+//        out.println("运行时间: " + duration + " ns");
         out.println("运行时间: " + duration / 1_000_000.0 + " ms");
 
         String filePath = "project1/output.txt";

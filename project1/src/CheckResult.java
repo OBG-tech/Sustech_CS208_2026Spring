@@ -2,7 +2,7 @@ import java.util.HashMap;
 
 public class CheckResult {
     public static void main(String[] args) {
-        QReader input = new QReader("project1/input.txt");
+        QReader input = new QReader("project1/input_multiple_pair.txt");
         QReader output = new QReader("project1/output.txt");
         QWriter out = new QWriter();
 

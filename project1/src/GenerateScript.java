@@ -29,7 +29,7 @@ public class GenerateScript {
     }
 
     public static void main(String[] args) {
-        int nums = 10;
+        int nums = 1800;
         List<String> list = generateUniqueStringList(2*nums, 4);
         List<String> list1 = new ArrayList<>(list.subList(0, nums));
         List<String> list2 = new ArrayList<>(list.subList(nums, 2*nums));
@@ -37,16 +37,13 @@ public class GenerateScript {
         QReader in = new QReader();
         QWriter out = new QWriter();
 
-//        out.println(list1);
-//        out.println(list2);
-
         List<Integer> numbers = new ArrayList<>();
         // 生成 0-999
         for (int i = 0; i < nums; i++) {
             numbers.add(i);
         }
 
-        String filePath = "project1/input.txt";
+        String filePath = "project1/input_n=1800.txt";
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
             writer.write(String.valueOf(nums));
             writer.newLine(); // 换行
