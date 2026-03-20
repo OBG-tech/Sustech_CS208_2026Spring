@@ -1,6 +1,5 @@
 
-
-public class Mosesy {
+public class Monesy {
     public static void main(String[] args) {
 
     }
