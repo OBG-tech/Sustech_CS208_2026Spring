@@ -2,10 +2,10 @@ import java.io.*;
 import java.util.*;
 
 public class Brute_Force {
-    private static final boolean PRINT_ALL_STABLE_MATCHINGS = false;
+    private static final boolean PRINT_ALL_STABLE_MATCHINGS = true;
 
     public static void main(String[] args) {
-        QReader in = new QReader("project1/input_n=1.txt");
+        QReader in = new QReader("Samples.txt");
         QWriter out = new QWriter();
 
         HashMap<String, Integer> boys2index = new HashMap<>();
@@ -109,7 +109,7 @@ public class Brute_Force {
             out.println("Boy-optimal stable matching is #" + stableMatchingIndex);
         }
 
-        compareWithReferenceOutput(bruteForceOutputLines, "project1/output.txt", out);
+        compareWithReferenceOutput(bruteForceOutputLines, "output.txt", out);
         out.close();
     }
 

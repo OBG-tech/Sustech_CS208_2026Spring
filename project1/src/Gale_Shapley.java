@@ -1,10 +1,9 @@
 import java.io.*;
 import java.util.*;
-import java.util.StringTokenizer;
 
 public class Gale_Shapley {
     public static void main(String[] args) {
-        QReader in = new QReader("project1/input_n=1.txt");
+        QReader in = new QReader("Samples.txt");
         QWriter out = new QWriter();
 
         HashMap<String, Integer> boys2index = new HashMap<>();
@@ -110,7 +109,7 @@ public class Gale_Shapley {
 //        out.println("运行时间: " + duration + " ns");
         out.println("运行时间: " + duration / 1_000_000.0 + " ms");
 
-        String filePath = "project1/output.txt";
+        String filePath = "output.txt";
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
             for (int i = 0; i < num; i++) {
                 writer.write(SortedBoys[i] + " " + ProcessedPair.get(SortedBoys[i]));
