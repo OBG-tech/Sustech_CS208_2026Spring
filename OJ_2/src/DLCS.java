@@ -91,7 +91,7 @@ public class DLCS {
                 nodeGraph.addEdge(input1, newNode);
                 nodeIndex++;
                 resetOutputs(nodeList);
-                printTargets(out, nodeList, target);
+                printTargets(out, nodeList, target, nodeGraph);
             } else if (s.compareTo("MODIFY") == 0) {
                 int gate_id = in.nextInt();
                 int input_index = in.nextInt();
@@ -110,7 +110,7 @@ public class DLCS {
                     gate_node.inputs[input_index] = new_src_node;
                     nodeGraph.addEdge(new_src_node, gate_node);
                     resetOutputs(nodeList);
-                    printTargets(out, nodeList, target);
+                    printTargets(out, nodeList, target, nodeGraph);
                 }
             } else if (s.compareTo("DELETE") == 0) {
                 int gate_id = in.nextInt();
@@ -123,7 +123,7 @@ public class DLCS {
                 nodeGraph.deleteNode(gate_id);
                 nodeList.set(gate_id, null);
                 resetOutputs(nodeList);
-                printTargets(out, nodeList, target);
+                printTargets(out, nodeList, target, nodeGraph);
             }
         }
         out.close();
@@ -137,7 +137,7 @@ public class DLCS {
         }
     }
 
-    static void printTargets(QWriter out, ArrayList<Node> nodeList, int[] target) {
+    static void printTargets(QWriter out, ArrayList<Node> nodeList, int[] target, Graph nodeGraph) {
         // for (int j = 0; j < target.length; j++) {
         //     nodeList.get(target[j]).UpdateOutput();
         //     out.print(nodeList.get(target[j]).output);
@@ -147,6 +147,52 @@ public class DLCS {
         //         out.println("");
         //     }
         // }
+        int n = nodeGraph.n;
+        int[] inDeree = new int[n];
+        Queue<Node> queue = new LinkedList<>();
+        for(Node node : nodeList) {
+            if(node != null) {
+                switch (node.gateType) {
+                    case INPUT -> {
+                        inDeree[node.index] = 0;
+                        queue.offer(node);
+                    }
+                    case NOT -> inDeree[node.index] = 1;
+                    case AND, OR, XOR -> inDeree[node.index] = 2;
+                    default -> {
+                    }
+                }
+            }
+        }
+
+        while(!queue.isEmpty()) {
+            Node node = queue.poll();
+            if(node.gateType != GateType.INPUT) {
+                node.UpdateOutput();
+            }
+            List<Node> neighbors = nodeGraph.adjList.get(node.index);
+            if(neighbors == null) {
+                continue;
+            }
+            for (Node neighbor : neighbors ) {
+                if (neighbor != null) {
+                    inDeree[neighbor.index]--;
+                    if(inDeree[neighbor.index] == 0) {
+                        queue.offer(neighbor);
+                    }
+                }
+            }
+        }
+
+        for (int j = 0; j < target.length; j++) {
+            // nodeList.get(target[j]).UpdateOutput();
+            out.print(nodeList.get(target[j]).output);
+            if (j != target.length - 1) {
+                out.print(" ");
+            } else {
+                out.println("");
+            }
+        }
     }
 
     static boolean BFS(Graph graph, Node startNode, Node targetNode) {
@@ -168,22 +214,6 @@ public class DLCS {
             }
         }
         return isVisited[targetNode.index];
-    }
-
-    static Graph ReverseGraph(Graph nodeGraph, ArrayList<Node> nodeList) {
-        // 构造 nodeGraph 的反向图
-        // 反向图中，如果 nodeGraph 中存在 u->v，则反向图中存在 v->u
-        Graph reversedGraph = new Graph(nodeGraph.n);
-        for (int i = 0; i < nodeGraph.n; i++) {
-            List<Node> neighbors = nodeGraph.adjList.get(i);
-            if (neighbors == null) {
-                continue;
-            }
-            for (Node neighbor : neighbors) {
-                reversedGraph.addEdge(neighbor, nodeList.get(i));
-            }
-        }
-        return reversedGraph;
     }
 }
 
