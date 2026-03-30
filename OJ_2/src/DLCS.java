@@ -8,7 +8,6 @@ public class DLCS {
 
         ArrayList<Node> nodeList = new ArrayList<>();
         Graph nodeGraph;
-        Graph reverseGraph;
         int N = in.nextInt();
         int K = in.nextInt();
         int T = in.nextInt();
@@ -139,15 +138,15 @@ public class DLCS {
     }
 
     static void printTargets(QWriter out, ArrayList<Node> nodeList, int[] target) {
-        for (int j = 0; j < target.length; j++) {
-            nodeList.get(target[j]).UpdateOutput();
-            out.print(nodeList.get(target[j]).output);
-            if (j != target.length - 1) {
-                out.print(" ");
-            } else {
-                out.println("");
-            }
-        }
+        // for (int j = 0; j < target.length; j++) {
+        //     nodeList.get(target[j]).UpdateOutput();
+        //     out.print(nodeList.get(target[j]).output);
+        //     if (j != target.length - 1) {
+        //         out.print(" ");
+        //     } else {
+        //         out.println("");
+        //     }
+        // }
     }
 
     static boolean BFS(Graph graph, Node startNode, Node targetNode) {
@@ -157,8 +156,12 @@ public class DLCS {
         isVisited[startNode.index] = true;
         while (!queue.isEmpty()) {
             Node node = queue.poll();
-            for (Node neighbor : graph.adjList.get(node.index)) {
-                if (!isVisited[neighbor.index]) {
+            List<Node> neighbors = graph.adjList.get(node.index);
+            if(neighbors == null) {
+                continue;
+            }
+            for (Node neighbor : neighbors ) {
+                if (neighbor != null && !isVisited[neighbor.index]) {
                     isVisited[neighbor.index] = true;
                     queue.offer(neighbor);
                 }
@@ -172,7 +175,11 @@ public class DLCS {
         // 反向图中，如果 nodeGraph 中存在 u->v，则反向图中存在 v->u
         Graph reversedGraph = new Graph(nodeGraph.n);
         for (int i = 0; i < nodeGraph.n; i++) {
-            for (Node neighbor : nodeGraph.adjList.get(i)) {
+            List<Node> neighbors = nodeGraph.adjList.get(i);
+            if (neighbors == null) {
+                continue;
+            }
+            for (Node neighbor : neighbors) {
                 reversedGraph.addEdge(neighbor, nodeList.get(i));
             }
         }
@@ -260,42 +267,52 @@ class Node {
         this.index = index;
         this.gateType = gateType;
         this.inputs = new Node[2];
-        if (gateType == GateType.INPUT) {
-            this.inputs[0] = null;
-            this.inputs[1] = null;
-            this.output = output;
-        } else if (gateType == GateType.NOT) {
-            this.inputs[0] = input1;
-            this.inputs[1] = null;
-            this.output = null;
-        } else {
+        if (null == gateType) {
             this.inputs[0] = input1;
             this.inputs[1] = input2;
             this.output = null;
+        } else switch (gateType) {
+            case INPUT -> {
+                this.inputs[0] = null;
+                this.inputs[1] = null;
+                this.output = output;
+            }
+            case NOT -> {
+                this.inputs[0] = input1;
+                this.inputs[1] = null;
+                this.output = null;
+            }
+            default -> {
+                this.inputs[0] = input1;
+                this.inputs[1] = input2;
+                this.output = null;
+            }
         }
     }
 
     void UpdateOutput() {
-        if (inputs[0].output == null) {
+        if (gateType != GateType.INPUT && inputs[0].output == null) {
             inputs[0].UpdateOutput();
         }
-        if (gateType == GateType.NOT) {
-            output = (inputs[0].output == 0 ? 1 : 0);
-        } else if (gateType == GateType.AND) {
-            if (inputs[1].output == null) {
-                inputs[1].UpdateOutput();
+        if (null != gateType) switch (gateType) {
+            case NOT -> output = (inputs[0].output == 0 ? 1 : 0);
+            case AND -> {
+                if (inputs[1].output == null) {
+                    inputs[1].UpdateOutput();
+                }   output = inputs[0].output & inputs[1].output;
             }
-            output = inputs[0].output & inputs[1].output;
-        } else if (gateType == GateType.OR) {
-            if (inputs[1].output == null) {
-                inputs[1].UpdateOutput();
+            case OR -> {
+                if (inputs[1].output == null) {
+                    inputs[1].UpdateOutput();
+                }   output = inputs[0].output | inputs[1].output;
             }
-            output = inputs[0].output | inputs[1].output;
-        } else if (gateType == GateType.XOR) {
-            if (inputs[1].output == null) {
-                inputs[1].UpdateOutput();
+            case XOR -> {
+                if (inputs[1].output == null) {
+                    inputs[1].UpdateOutput();
+                }   output = inputs[0].output ^ inputs[1].output;
             }
-            output = inputs[0].output ^ inputs[1].output;
+            default -> {
+            }
         }
     }
 }
