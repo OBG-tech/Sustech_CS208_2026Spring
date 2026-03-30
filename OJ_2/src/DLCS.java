@@ -1,7 +1,5 @@
 import java.io.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.StringTokenizer;
+import java.util.*;
 
 public class DLCS {
     public static void main(String[] args) {
@@ -17,7 +15,7 @@ public class DLCS {
         int nodeIndex = 0;
         nodeGraph = new Graph(N);
 
-        //read op
+        // read op
         for (; nodeIndex < N; nodeIndex++) {
             String s = in.next();
             if (s.compareTo("INPUT") == 0) {
@@ -47,7 +45,7 @@ public class DLCS {
                 }
                 Node newNode = new Node(gateType, input1, input2, null, nodeIndex);
                 nodeList.add(newNode);
-                //add to graph
+                // add to graph
                 if (gateType != GateType.NOT) {
                     nodeGraph.addEdge(input2, newNode);
                 }
@@ -56,13 +54,13 @@ public class DLCS {
         }
 
         int[] target = new int[K];
-        for(int i = 0; i < K; i++) {
+        for (int i = 0; i < K; i++) {
             target[i] = in.nextInt();
         }
 
-        for(int i = 0; i < T; i++){
+        for (int i = 0; i < T; i++) {
             String s = in.next();
-            if(s.compareTo("ADD") == 0){
+            if (s.compareTo("ADD") == 0) {
                 s = in.next();
                 nodeGraph.addNode();
                 GateType gateType = null;
@@ -87,13 +85,15 @@ public class DLCS {
                 }
                 Node newNode = new Node(gateType, input1, input2, null, nodeIndex);
                 nodeList.add(newNode);
-                //add to graph
+                // add to graph
                 if (gateType != GateType.NOT) {
                     nodeGraph.addEdge(input2, newNode);
                 }
                 nodeGraph.addEdge(input1, newNode);
                 nodeIndex++;
-            }else if(s.compareTo("MODIFY") == 0){
+                resetOutputs(nodeList);
+                printTargets(out, nodeList, target);
+            } else if (s.compareTo("MODIFY") == 0) {
                 int gate_id = in.nextInt();
                 int input_index = in.nextInt();
                 int new_src = in.nextInt();
@@ -101,43 +101,82 @@ public class DLCS {
                 Node gate_node = nodeList.get(gate_id);
                 Node new_src_node = nodeList.get(new_src);
 
-                // 先检查：如果把 new_src 连到 gate_node，会不会形成环
-                boolean hasLoop = CheckGraph(nodeGraph, nodeList, gate_node, new_src_node);
+                boolean hasLoop = BFS(nodeGraph, gate_node, new_src_node);
 
                 if (hasLoop) {
                     out.println("Loop");
                 } else {
-                    // 确认安全后，再真正修改图和节点
                     Node oriNode = gate_node.inputs[input_index];
-
                     nodeGraph.deleteEdge(oriNode, gate_node);
                     gate_node.inputs[input_index] = new_src_node;
                     nodeGraph.addEdge(new_src_node, gate_node);
-
-                    // 然后重算并输出 target
-                    // recomputeOutputs(...);
-                    // printTargets(...);
+                    resetOutputs(nodeList);
+                    printTargets(out, nodeList, target);
                 }
-            }else if(s.compareTo("DELETE") == 0){
+            } else if (s.compareTo("DELETE") == 0) {
                 int gate_id = in.nextInt();
                 Node gate_node = nodeList.get(gate_id);
 
                 nodeGraph.deleteEdge(gate_node.inputs[0], gate_node);
-                if(gate_node.gateType != GateType.NOT) {
+                if (gate_node.gateType != GateType.NOT) {
                     nodeGraph.deleteEdge(gate_node.inputs[1], gate_node);
                 }
                 nodeGraph.deleteNode(gate_id);
                 nodeList.set(gate_id, null);
+                resetOutputs(nodeList);
+                printTargets(out, nodeList, target);
             }
         }
-
+        out.close();
     }
 
-    static boolean CheckGraph(Graph nodeGraph, ArrayList<Node> nodeList, Node u, Node v) { //Pearce-Kelly Algorithm
-        return true;
-        // 判断当前图中 gateNode 是否可达 newSrcNode
-        // 如果可达，则 MODIFY 会成环，返回 true
-        // 否则返回 false
+    static void resetOutputs(ArrayList<Node> nodeList) {
+        for (Node node : nodeList) {
+            if (node != null && node.gateType != GateType.INPUT) {
+                node.output = null;
+            }
+        }
+    }
+
+    static void printTargets(QWriter out, ArrayList<Node> nodeList, int[] target) {
+        for (int j = 0; j < target.length; j++) {
+            nodeList.get(target[j]).UpdateOutput();
+            out.print(nodeList.get(target[j]).output);
+            if (j != target.length - 1) {
+                out.print(" ");
+            } else {
+                out.println("");
+            }
+        }
+    }
+
+    static boolean BFS(Graph graph, Node startNode, Node targetNode) {
+        boolean isVisited[] = new boolean[graph.n];
+        Queue<Node> queue = new LinkedList<>();
+        queue.offer(startNode);
+        isVisited[startNode.index] = true;
+        while (!queue.isEmpty()) {
+            Node node = queue.poll();
+            for (Node neighbor : graph.adjList.get(node.index)) {
+                if (!isVisited[neighbor.index]) {
+                    isVisited[neighbor.index] = true;
+                    queue.offer(neighbor);
+                }
+            }
+        }
+        return isVisited[targetNode.index];
+    }
+
+    static Graph ReverseGraph(Graph nodeGraph, ArrayList<Node> nodeList) {
+        // 构造 nodeGraph 的反向图
+        // 反向图中，如果 nodeGraph 中存在 u->v，则反向图中存在 v->u
+        Graph reversedGraph = new Graph(nodeGraph.n);
+        for (int i = 0; i < nodeGraph.n; i++) {
+            for (Node neighbor : nodeGraph.adjList.get(i)) {
+                reversedGraph.addEdge(neighbor, nodeList.get(i));
+            }
+        }
+        return reversedGraph;
     }
 }
 
@@ -158,6 +197,7 @@ class Graph {
         n++;
         adjList.add(new ArrayList<>());
     }
+
     public void addEdge(Node u, Node v) {
         adjList.get(u.index).add(v);
     }
@@ -165,8 +205,40 @@ class Graph {
     public void deleteEdge(Node u, Node v) {
         adjList.get(u.index).remove(v);
     }
+
     public void deleteNode(int index) {
         adjList.set(index, null);
+    }
+
+    public Graph copy() {
+        Graph copiedGraph = new Graph(this.n);
+        Map<Node, Node> nodeMap = new HashMap<>();
+        for (int i = 0; i < this.n; i++) {
+            List<Node> neighbors = this.adjList.get(i);
+            if (neighbors == null) {
+                copiedGraph.adjList.set(i, null);
+            } else {
+                for (Node neighbor : neighbors) {
+                    copiedGraph.adjList.get(i).add(cloneNode(neighbor, nodeMap));
+                }
+            }
+        }
+        return copiedGraph;
+    }
+
+    private Node cloneNode(Node node, Map<Node, Node> nodeMap) {
+        if (node == null) {
+            return null;
+        }
+        if (nodeMap.containsKey(node)) {
+            return nodeMap.get(node);
+        }
+
+        Node copiedNode = new Node(node.gateType, null, null, node.output, node.index);
+        nodeMap.put(node, copiedNode);
+        copiedNode.inputs[0] = cloneNode(node.inputs[0], nodeMap);
+        copiedNode.inputs[1] = cloneNode(node.inputs[1], nodeMap);
+        return copiedNode;
     }
 }
 
@@ -204,13 +276,25 @@ class Node {
     }
 
     void UpdateOutput() {
+        if (inputs[0].output == null) {
+            inputs[0].UpdateOutput();
+        }
         if (gateType == GateType.NOT) {
             output = (inputs[0].output == 0 ? 1 : 0);
         } else if (gateType == GateType.AND) {
+            if (inputs[1].output == null) {
+                inputs[1].UpdateOutput();
+            }
             output = inputs[0].output & inputs[1].output;
         } else if (gateType == GateType.OR) {
+            if (inputs[1].output == null) {
+                inputs[1].UpdateOutput();
+            }
             output = inputs[0].output | inputs[1].output;
         } else if (gateType == GateType.XOR) {
+            if (inputs[1].output == null) {
+                inputs[1].UpdateOutput();
+            }
             output = inputs[0].output ^ inputs[1].output;
         }
     }
