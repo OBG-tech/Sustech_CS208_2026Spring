@@ -138,61 +138,61 @@ public class DLCS {
     }
 
     static void printTargets(QWriter out, ArrayList<Node> nodeList, int[] target, Graph nodeGraph) {
-        // for (int j = 0; j < target.length; j++) {
-        //     nodeList.get(target[j]).UpdateOutput();
-        //     out.print(nodeList.get(target[j]).output);
-        //     if (j != target.length - 1) {
-        //         out.print(" ");
-        //     } else {
-        //         out.println("");
-        //     }
-        // }
-        int n = nodeGraph.n;
-        int[] inDeree = new int[n];
-        Queue<Node> queue = new LinkedList<>();
-        for(Node node : nodeList) {
-            if(node != null) {
-                switch (node.gateType) {
-                    case INPUT -> {
-                        inDeree[node.index] = 0;
-                        queue.offer(node);
-                    }
-                    case NOT -> inDeree[node.index] = 1;
-                    case AND, OR, XOR -> inDeree[node.index] = 2;
-                    default -> {
-                    }
-                }
-            }
-        }
-
-        while(!queue.isEmpty()) {
-            Node node = queue.poll();
-            if(node.gateType != GateType.INPUT) {
-                node.UpdateOutput();
-            }
-            List<Node> neighbors = nodeGraph.adjList.get(node.index);
-            if(neighbors == null) {
-                continue;
-            }
-            for (Node neighbor : neighbors ) {
-                if (neighbor != null) {
-                    inDeree[neighbor.index]--;
-                    if(inDeree[neighbor.index] == 0) {
-                        queue.offer(neighbor);
-                    }
-                }
-            }
-        }
-
-        for (int j = 0; j < target.length; j++) {
-            // nodeList.get(target[j]).UpdateOutput();
-            out.print(nodeList.get(target[j]).output);
-            if (j != target.length - 1) {
-                out.print(" ");
-            } else {
-                out.println("");
-            }
-        }
+         for (int j = 0; j < target.length; j++) {
+             nodeList.get(target[j]).UpdateOutput();
+             out.print(nodeList.get(target[j]).output);
+             if (j != target.length - 1) {
+                 out.print(" ");
+             } else {
+                 out.println("");
+             }
+         }
+//        int n = nodeGraph.n;
+//        int[] inDeree = new int[n];
+//        Queue<Node> queue = new LinkedList<>();
+//        for(Node node : nodeList) {
+//            if(node != null) {
+//                switch (node.gateType) {
+//                    case INPUT -> {
+//                        inDeree[node.index] = 0;
+//                        queue.offer(node);
+//                    }
+//                    case NOT -> inDeree[node.index] = 1;
+//                    case AND, OR, XOR -> inDeree[node.index] = 2;
+//                    default -> {
+//                    }
+//                }
+//            }
+//        }
+//
+//        while(!queue.isEmpty()) {
+//            Node node = queue.poll();
+//            if(node.gateType != GateType.INPUT) {
+//                node.UpdateOutput();
+//            }
+//            List<Node> neighbors = nodeGraph.adjList.get(node.index);
+//            if(neighbors == null) {
+//                continue;
+//            }
+//            for (Node neighbor : neighbors ) {
+//                if (neighbor != null) {
+//                    inDeree[neighbor.index]--;
+//                    if(inDeree[neighbor.index] == 0) {
+//                        queue.offer(neighbor);
+//                    }
+//                }
+//            }
+//        }
+//
+//        for (int j = 0; j < target.length; j++) {
+//            // nodeList.get(target[j]).UpdateOutput();
+//            out.print(nodeList.get(target[j]).output);
+//            if (j != target.length - 1) {
+//                out.print(" ");
+//            } else {
+//                out.println("");
+//            }
+//        }
     }
 
     static boolean BFS(Graph graph, Node startNode, Node targetNode) {
@@ -402,7 +402,19 @@ class QReader {
 }
 
 class QWriter implements Closeable {
-    private BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(System.out));
+    private BufferedWriter writer;
+
+    public QWriter() {
+        writer = new BufferedWriter(new OutputStreamWriter(System.out));
+    }
+
+    public QWriter(String filePath) {
+        try {
+            writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(filePath)));
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     public void print(Object object) {
         try {
