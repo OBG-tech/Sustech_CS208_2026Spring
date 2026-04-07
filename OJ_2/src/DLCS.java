@@ -57,6 +57,7 @@ public class DLCS {
             target[i] = in.nextInt();
         }
 
+        int globalVersion = 0;
         for (int i = 0; i < T; i++) {
             String s = in.next();
             if (s.compareTo("ADD") == 0) {
@@ -90,8 +91,8 @@ public class DLCS {
                 }
                 nodeGraph.addEdge(input1, newNode);
                 nodeIndex++;
-                resetOutputs(nodeList);
-                printTargets(out, nodeList, target, nodeGraph);
+//                resetOutputs(nodeList);
+                printTargets(out, nodeList, target, nodeGraph, globalVersion);
             } else if (s.compareTo("MODIFY") == 0) {
                 int gate_id = in.nextInt();
                 int input_index = in.nextInt();
@@ -109,8 +110,9 @@ public class DLCS {
                     nodeGraph.deleteEdge(oriNode, gate_node);
                     gate_node.inputs[input_index] = new_src_node;
                     nodeGraph.addEdge(new_src_node, gate_node);
-                    resetOutputs(nodeList);
-                    printTargets(out, nodeList, target, nodeGraph);
+//                    resetOutputs(nodeList);
+                    globalVersion++;
+                    printTargets(out, nodeList, target, nodeGraph, globalVersion);
                 }
             } else if (s.compareTo("DELETE") == 0) {
                 int gate_id = in.nextInt();
@@ -122,31 +124,31 @@ public class DLCS {
                 }
                 nodeGraph.deleteNode(gate_id);
                 nodeList.set(gate_id, null);
-                resetOutputs(nodeList);
-                printTargets(out, nodeList, target, nodeGraph);
+//                resetOutputs(nodeList);
+                printTargets(out, nodeList, target, nodeGraph, globalVersion);
             }
         }
         out.close();
     }
 
-    static void resetOutputs(ArrayList<Node> nodeList) {
-        for (Node node : nodeList) {
-            if (node != null && node.gateType != GateType.INPUT) {
-                node.output = null;
+//    static void resetOutputs(ArrayList<Node> nodeList) {
+//        for (Node node : nodeList) {
+//            if (node != null && node.gateType != GateType.INPUT) {
+//                node.output = null;
+//            }
+//        }
+//    }
+
+    static void printTargets(QWriter out, ArrayList<Node> nodeList, int[] target, Graph nodeGraph, int globalVersion) {
+        for (int j = 0; j < target.length; j++) {
+            nodeList.get(target[j]).UpdateOutput(globalVersion);
+            out.print(nodeList.get(target[j]).output);
+            if (j != target.length - 1) {
+                out.print(" ");
+            } else {
+                out.println("");
             }
         }
-    }
-
-    static void printTargets(QWriter out, ArrayList<Node> nodeList, int[] target, Graph nodeGraph) {
-         for (int j = 0; j < target.length; j++) {
-             nodeList.get(target[j]).UpdateOutput();
-             out.print(nodeList.get(target[j]).output);
-             if (j != target.length - 1) {
-                 out.print(" ");
-             } else {
-                 out.println("");
-             }
-         }
 //        int n = nodeGraph.n;
 //        int[] inDeree = new int[n];
 //        Queue<Node> queue = new LinkedList<>();
@@ -203,13 +205,16 @@ public class DLCS {
         while (!queue.isEmpty()) {
             Node node = queue.poll();
             List<Node> neighbors = graph.adjList.get(node.index);
-            if(neighbors == null) {
+            if (neighbors == null) {
                 continue;
             }
-            for (Node neighbor : neighbors ) {
+            for (Node neighbor : neighbors) {
                 if (neighbor != null && !isVisited[neighbor.index]) {
                     isVisited[neighbor.index] = true;
                     queue.offer(neighbor);
+                    if (neighbor.index == targetNode.index) {
+                        return true;
+                    }
                 }
             }
         }
@@ -292,11 +297,13 @@ class Node {
     Node[] inputs;
     Integer output;
     int index;
+    int calcVersion;
 
     Node(GateType gateType, Node input1, Node input2, Integer output, int index) {
         this.index = index;
         this.gateType = gateType;
         this.inputs = new Node[2];
+        calcVersion = -1;
         if (null == gateType) {
             this.inputs[0] = input1;
             this.inputs[1] = input2;
@@ -320,30 +327,36 @@ class Node {
         }
     }
 
-    void UpdateOutput() {
-        if (gateType != GateType.INPUT && inputs[0].output == null) {
-            inputs[0].UpdateOutput();
+    void UpdateOutput(int globalVersion) {
+
+        if (globalVersion != this.calcVersion && gateType != GateType.INPUT) {
+            inputs[0].UpdateOutput(globalVersion);
         }
         if (null != gateType) switch (gateType) {
             case NOT -> output = (inputs[0].output == 0 ? 1 : 0);
             case AND -> {
-                if (inputs[1].output == null) {
-                    inputs[1].UpdateOutput();
-                }   output = inputs[0].output & inputs[1].output;
+                if (globalVersion != this.calcVersion) {
+                    inputs[1].UpdateOutput(globalVersion);
+                }
+                output = inputs[0].output & inputs[1].output;
             }
             case OR -> {
-                if (inputs[1].output == null) {
-                    inputs[1].UpdateOutput();
-                }   output = inputs[0].output | inputs[1].output;
+                if (globalVersion != this.calcVersion) {
+                    inputs[1].UpdateOutput(globalVersion);
+                }
+                output = inputs[0].output | inputs[1].output;
             }
             case XOR -> {
-                if (inputs[1].output == null) {
-                    inputs[1].UpdateOutput();
-                }   output = inputs[0].output ^ inputs[1].output;
+                if (globalVersion != this.calcVersion) {
+                    inputs[1].UpdateOutput(globalVersion);
+                }
+                output = inputs[0].output ^ inputs[1].output;
             }
             default -> {
             }
         }
+        this.calcVersion = globalVersion;
+
     }
 }
 
