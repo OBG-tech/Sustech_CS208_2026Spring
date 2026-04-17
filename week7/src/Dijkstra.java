@@ -1,7 +1,7 @@
 import java.io.*;
 import java.util.*;
 
-public class practice {
+public class Dijkstra {
     public static void main(String[] args) {
 //        QReader in = new QReader("week7/src/1.in");
         QReader in = new QReader("1.in");
