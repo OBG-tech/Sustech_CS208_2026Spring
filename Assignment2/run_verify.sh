@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 BIN_DIR="bin"
 COMPRESSOR_DIR="$BIN_DIR/compressor"
 DECOMPRESSOR_DIR="$BIN_DIR/decompressor"
-OUTPUT_DIR="output_huff"
+OUTPUT_DIR="output"
 TESTCASE_DIR="testcases"
 
 usage() {
