@@ -3,6 +3,7 @@ import java.io.DataOutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -19,11 +20,11 @@ public class Compressor {
 
         if (args.length >= 1) {
             inputPath = args[0];
-            outputPath = args.length >= 2 ? args[1] : inputPath + "_output.huff";
+            outputPath = args.length >= 2 ? args[1] : defaultOutputPath(inputPath);
         } else {
             Scanner input = new Scanner(System.in);
             inputPath = input.nextLine();
-            outputPath = inputPath + "_output.huff";
+            outputPath = defaultOutputPath(inputPath);
         }
 
         byte[] data = Files.readAllBytes(Paths.get(inputPath));
@@ -44,6 +45,7 @@ public class Compressor {
         int treeBitLength = treeWriter.getBitCount();
         treeWriter.finish();
 
+        createParentDirectory(outputPath);
         try (DataOutputStream out = new DataOutputStream(new FileOutputStream(outputPath))) {
             out.write(MAGIC);                  // 4 bytes: file signature
             out.writeInt(data.length);         // 4 bytes: original file size
@@ -51,6 +53,17 @@ public class Compressor {
             out.writeInt(treeBitLength);       // 4 bytes: number of valid tree bits
             out.write(treeBytes.toByteArray());
             out.write(encodedBytes.toByteArray());
+        }
+    }
+
+    private static String defaultOutputPath(String inputPath) {
+        return Paths.get("output_huff", Paths.get(inputPath).getFileName() + ".huff").toString();
+    }
+
+    private static void createParentDirectory(String outputPath) throws IOException {
+        Path parent = Paths.get(outputPath).getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
         }
     }
 

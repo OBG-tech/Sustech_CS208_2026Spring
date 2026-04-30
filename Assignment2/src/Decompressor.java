@@ -4,6 +4,9 @@ import java.io.DataInputStream;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Scanner;
 
@@ -16,11 +19,11 @@ public class Decompressor {
 
         if (args.length >= 1) {
             inputPath = args[0];
-            outputPath = args.length >= 2 ? args[1] : inputPath + "_decoded";
+            outputPath = args.length >= 2 ? args[1] : defaultOutputPath(inputPath);
         } else {
             Scanner input = new Scanner(System.in);
             inputPath = input.nextLine();
-            outputPath = inputPath + "_decoded";
+            outputPath = defaultOutputPath(inputPath);
         }
 
         try (DataInputStream in = new DataInputStream(new FileInputStream(inputPath))) {
@@ -42,9 +45,25 @@ public class Decompressor {
             DecodeNode root = deserializeTree(treeBytes, treeBitLength);
             byte[] decodedBytes = decode(encodedBytes, root, originalSize, paddingBits);
 
+            createParentDirectory(outputPath);
             try (FileOutputStream out = new FileOutputStream(outputPath)) {
                 out.write(decodedBytes);
             }
+        }
+    }
+
+    private static String defaultOutputPath(String inputPath) {
+        String fileName = Paths.get(inputPath).getFileName().toString();
+        if (fileName.endsWith(".huff")) {
+            fileName = fileName.substring(0, fileName.length() - 5);
+        }
+        return Paths.get("output_huff", "decoded_" + fileName).toString();
+    }
+
+    private static void createParentDirectory(String outputPath) throws IOException {
+        Path parent = Paths.get(outputPath).getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
         }
     }
 
