@@ -3,6 +3,7 @@ import java.util.PriorityQueue;
 import java.util.StringTokenizer;
 
 public class TheLostCodexCipher {
+    static final int BASE = 10000;
     static int A, B, C;
 
     public static void main(String[] args) {
@@ -14,36 +15,36 @@ public class TheLostCodexCipher {
         B = in.nextInt();
         C = in.nextInt();
 
-        PriorityQueue<Number> pq = new PriorityQueue<>((a, b) -> {
-            if (a.size != b.size) return Integer.compare(a.size, b.size);
-            for (int i = a.size - 1; i >= 0; i--) {
-                int va = a.num[a.offset + i];
-                int vb = b.num[b.offset + i];
-                if (va != vb) return Integer.compare(va, vb);
-            }
-            return 0;
-        });
+        LongHeap smallHeap = new LongHeap(n);
+        PriorityQueue<Number> bigHeap = new PriorityQueue<>(TheLostCodexCipher::compare);
         for (int i = 1; i <= n; i++) {
-            pq.offer(P(i));
+            smallHeap.offer(P(i));
         }
 
-        while (pq.size() > 1) {
-            Number n1 = pq.poll();
-            Number n2 = pq.poll();
-            pq.offer(Multi(n1, n2));
-        }
-
-        Number result = pq.poll();
-        if (result != null) {
-            int base = result.offset;
-            out.print(result.num[base + result.size - 1]);
-            for (int i = result.size - 2; i >= 0; i--) {
-                String s = String.valueOf(result.num[base + i]);
-                for (int k = s.length(); k < 4; k++) out.print("0");
-                out.print(s);
+        int totalSize = n;
+        while (totalSize > 1) {
+            Item n1 = pollMin(smallHeap, bigHeap);
+            Item n2 = pollMin(smallHeap, bigHeap);
+            Item product = Multi(n1, n2);
+            if (product.isSmall()) {
+                smallHeap.offer(product.small);
+            } else {
+                bigHeap.offer(product.number);
             }
+            totalSize--;
+        }
+
+        if (totalSize == 1) {
+            print(pollMin(smallHeap, bigHeap), out);
         }
         out.close();
+    }
+
+    static Item pollMin(LongHeap smallHeap, PriorityQueue<Number> bigHeap) {
+        if (smallHeap.isEmpty()) return new Item(bigHeap.poll());
+        if (bigHeap.isEmpty()) return new Item(smallHeap.poll());
+        if (compare(bigHeap.peek(), smallHeap.peek()) <= 0) return new Item(bigHeap.poll());
+        return new Item(smallHeap.poll());
     }
 
     static void normalize(Number number) {
@@ -51,32 +52,68 @@ public class TheLostCodexCipher {
             int idx = number.offset + i;
             int val = number.num[idx];
             if (val < 0) {
-                int borrow = (-val + 9999) / 10000;
+                int borrow = (-val + BASE - 1) / BASE;
                 if (i + 1 >= number.size) {
                     number.size++;
                     number.num[idx + 1] = 0;
                 }
                 number.num[idx + 1] -= borrow;
-                number.num[idx] += borrow * 10000;
-            } else if (val >= 10000) {
-                int carry = val / 10000;
+                number.num[idx] += borrow * BASE;
+            } else if (val >= BASE) {
+                int carry = val / BASE;
                 if (i + 1 >= number.size) {
                     number.size++;
                     number.num[idx + 1] = 0;
                 }
                 number.num[idx + 1] += carry;
-                number.num[idx] = val % 10000;
+                number.num[idx] = val % BASE;
             }
         }
         while (number.size > 1 && number.num[number.offset + number.size - 1] == 0) number.size--;
+    }
+
+    static Item Multi(Item x, Item y) {
+        if (x.isSmall() && y.isSmall()) {
+            long a = x.small, b = y.small;
+            if (a == 0 || b == 0) return new Item(0);
+            if (a <= Long.MAX_VALUE / b) return new Item(a * b);
+            return new Item(Multi(toNumber(a), toNumber(b)));
+        }
+        if (x.isSmall()) return new Item(Multi(y.number, x.small));
+        if (y.isSmall()) return new Item(Multi(x.number, y.small));
+        return new Item(Multi(x.number, y.number));
+    }
+
+    static Number Multi(Number x, long y) {
+        if (isZero(x) || y == 0) return Number.ZERO;
+
+        int ySize = longSize(y);
+        int[] yDigits = new int[ySize];
+        long val = y;
+        for (int i = 0; i < ySize; i++) {
+            yDigits[i] = (int) (val % BASE);
+            val /= BASE;
+        }
+
+        Number ans = new Number(x.size + ySize + 2);
+        ans.size = x.size + ySize;
+        int xOff = x.offset;
+        for (int i = 0; i < x.size; i++) {
+            int xd = x.num[xOff + i];
+            for (int j = 0; j < ySize; j++) {
+                ans.num[i + j] += xd * yDigits[j];
+            }
+        }
+        normalize(ans);
+        return ans;
     }
 
     static Number Multi(Number x, Number y) {
         if (x.size == 1 && y.size == 1) {
             long val = (long) x.num[x.offset] * y.num[y.offset];
             Number ans = new Number(2);
-            ans.num[ans.size++] = (int) (val % 10000);
-            if (val >= 10000) ans.num[ans.size++] = (int) (val / 10000);
+            ans.num[ans.size++] = (int) (val % BASE);
+            if (val >= BASE) ans.num[ans.size++] = (int) (val / BASE);
             return ans;
         }
 
@@ -148,15 +185,141 @@ public class TheLostCodexCipher {
         return ans;
     }
 
-    static Number P(int i) {
-        long val = (long) A * i * i + (long) B * i + C;
-        Number rel = new Number(6);
-        if (val == 0) { rel.num[0] = 0; rel.size = 1; return rel; }
-        while (val > 0) {
-            rel.num[rel.size++] = (int) (val % 10000);
-            val /= 10000;
+    static long P(int i) {
+        return (long) A * i * i + (long) B * i + C;
+    }
+
+    static Number toNumber(long val) {
+        Number number = new Number(longSize(val));
+        if (val == 0) {
+            number.num[0] = 0;
+            number.size = 1;
+            return number;
         }
-        return rel;
+        while (val > 0) {
+            number.num[number.size++] = (int) (val % BASE);
+            val /= BASE;
+        }
+        return number;
+    }
+
+    static boolean isZero(Number number) {
+        return number.size == 1 && number.num[number.offset] == 0;
+    }
+
+    static int longSize(long val) {
+        if (val == 0) return 1;
+        int size = 0;
+        while (val > 0) {
+            size++;
+            val /= BASE;
+        }
+        return size;
+    }
+
+    static int compare(Number a, Number b) {
+        if (a.size != b.size) return Integer.compare(a.size, b.size);
+        for (int i = a.size - 1; i >= 0; i--) {
+            int va = a.num[a.offset + i];
+            int vb = b.num[b.offset + i];
+            if (va != vb) return Integer.compare(va, vb);
+        }
+        return 0;
+    }
+
+    static int compare(Number number, long val) {
+        int valSize = longSize(val);
+        if (number.size != valSize) return Integer.compare(number.size, valSize);
+
+        long divisor = 1;
+        for (int i = 1; i < valSize; i++) divisor *= BASE;
+        for (int i = number.size - 1; i >= 0; i--) {
+            int vd = (int) (val / divisor);
+            int nd = number.num[number.offset + i];
+            if (nd != vd) return Integer.compare(nd, vd);
+            val %= divisor;
+            divisor /= BASE;
+        }
+        return 0;
+    }
+
+    static void print(Item item, QWriter out) {
+        if (item.isSmall()) {
+            out.print(item.small);
+            return;
+        }
+        print(item.number, out);
+    }
+
+    static void print(Number number, QWriter out) {
+        int base = number.offset;
+        out.print(number.num[base + number.size - 1]);
+        for (int i = number.size - 2; i >= 0; i--) {
+            String s = String.valueOf(number.num[base + i]);
+            for (int k = s.length(); k < 4; k++) out.print("0");
+            out.print(s);
+        }
+    }
+}
+
+class Item {
+    long small;
+    Number number;
+
+    Item(long small) {
+        this.small = small;
+    }
+
+    Item(Number number) {
+        this.small = -1;
+        this.number = number;
+    }
+
+    boolean isSmall() {
+        return number == null;
+    }
+}
+
+class LongHeap {
+    long[] heap;
+    int size;
+
+    LongHeap(int capacity) {
+        heap = new long[capacity + 1];
+    }
+
+    boolean isEmpty() {
+        return size == 0;
+    }
+
+    long peek() {
+        return heap[1];
+    }
+
+    void offer(long val) {
+        int idx = ++size;
+        while (idx > 1) {
+            int parent = idx >> 1;
+            if (heap[parent] <= val) break;
+            heap[idx] = heap[parent];
+            idx = parent;
+        }
+        heap[idx] = val;
+    }
+
+    long poll() {
+        long ans = heap[1];
+        long val = heap[size--];
+        int idx = 1;
+        while ((idx << 1) <= size) {
+            int child = idx << 1;
+            if (child + 1 <= size && heap[child + 1] < heap[child]) child++;
+            if (heap[child] >= val) break;
+            heap[idx] = heap[child];
+            idx = child;
+        }
+        if (size >= 0) heap[idx] = val;
+        return ans;
     }
 }
 
