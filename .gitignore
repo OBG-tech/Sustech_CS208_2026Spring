@@ -4,3 +4,6 @@ out
 output
 *.class
 request.txt
+CLAUDE.md
+MODIFY.md
+.claude/
