@@ -86,10 +86,10 @@ public class Generator {
             System.exit(1);
         }
         String type = args[0];
-        int n       = Integer.parseInt(args[1]);
+        int n = Integer.parseInt(args[1]);
         String outFile = args[2];
-        long seed   = args.length >= 4 ? Long.parseLong(args[3]) : 42L;
-        Random rng  = new Random(seed);
+        long seed = args.length >= 4 ? Long.parseLong(args[3]) : 42L;
+        Random rng = new Random(seed);
         QWriter out = new QWriter(outFile);
 
         switch (type) {

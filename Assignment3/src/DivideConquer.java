@@ -42,10 +42,11 @@ public class DivideConquer {
 
         // Merge order[l..mid] and order[mid+1..r] by py into tmpOrder, copy back
         int i = l, j = mid + 1, k = l;
-        while (i <= mid && j <= r)
+        while (i <= mid && j <= r) {
             tmpOrder[k++] = (py[order[i]] <= py[order[j]]) ? order[i++] : order[j++];
+        }
         while (i <= mid) tmpOrder[k++] = order[i++];
-        while (j <= r)   tmpOrder[k++] = order[j++];
+        while (j <= r) tmpOrder[k++] = order[j++];
         System.arraycopy(tmpOrder, l, order, l, sz);
 
         // Collect strip candidates (already y-sorted via order[l..r])
@@ -57,11 +58,12 @@ public class DivideConquer {
         }
 
         // At most 7 comparisons per point by geometry
-        for (int si = 0; si < cnt; si++)
+        for (int si = 0; si < cnt; si++) {
             for (int sj = si + 1; sj < cnt; sj++) {
                 if (py[stripIdx[sj]] - py[stripIdx[si]] >= d) break;
                 d = Math.min(d, dist(stripIdx[si], stripIdx[sj]));
             }
+        }
 
         return d;
     }
@@ -96,7 +98,7 @@ public class DivideConquer {
             py[i] = pts[i][1];
         }
 
-        order    = new int[n];
+        order = new int[n];
         tmpOrder = new int[n];
         stripIdx = new int[n];
 
