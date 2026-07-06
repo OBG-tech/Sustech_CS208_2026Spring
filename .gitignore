@@ -4,3 +4,7 @@ out
 output
 *.class
 request.txt
+CLAUDE.md
+MODIFY.md
+.claude/
+Assignment3/testcases
